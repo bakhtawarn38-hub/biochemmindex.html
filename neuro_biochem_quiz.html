@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neuro Biochemistry Quiz | 017–024</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Lora:ital,wght@0,400;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #141726;
+    --surface2: #1c2035;
+    --border: #2a2f4a;
+    --accent: #6ee7b7;
+    --accent2: #f59e0b;
+    --accent3: #f87171;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --correct: #059669;
+    --correct-bg: #022c22;
+    --wrong: #dc2626;
+    --wrong-bg: #2c0a0a;
+    --nuance: #d97706;
+    --nuance-bg: #2c1a00;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(110,231,183,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110,231,183,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(110,231,183,0.1);
+    border: 1px solid rgba(110,231,183,0.3);
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    text-align: center;
+    min-width: 90px;
+  }
+
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* YEAR FILTER */
+  .year-filter {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    align-items: center;
+  }
+
+  .year-filter-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-right: 4px;
+  }
+
+  .year-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .year-btn:hover, .year-btn.active {
+    background: rgba(110,231,183,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .question-card.answered-correct::before { background: var(--correct); }
+  .question-card.answered-wrong::before { background: var(--wrong); }
+
+  .q-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .q-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(245,158,11,0.3);
+  }
+
+  .q-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .nuance-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(217,119,6,0.15);
+    color: var(--nuance);
+    border: 1px solid rgba(217,119,6,0.3);
+    letter-spacing: 0.05em;
+  }
+
+  .q-text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Lora', Georgia, serif;
+    font-size: 15px;
+    line-height: 1.5;
+    transition: all 0.2s ease;
+    width: 100%;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(110,231,183,0.05);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-key {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 20px;
+    color: var(--text-muted);
+    padding-top: 1px;
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: rgba(5,150,105,0.12);
+    color: #6ee7b7;
+  }
+
+  .option-btn.correct .option-key { color: var(--accent); }
+
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(220,38,38,0.1);
+    color: #fca5a5;
+  }
+
+  .option-btn.wrong .option-key { color: #fca5a5; }
+
+  /* FEEDBACK */
+  .feedback {
+    display: none;
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct-fb {
+    background: var(--correct-bg);
+    border: 1px solid rgba(5,150,105,0.4);
+    color: #a7f3d0;
+  }
+
+  .feedback.wrong-fb {
+    background: var(--wrong-bg);
+    border: 1px solid rgba(220,38,38,0.4);
+    color: #fca5a5;
+  }
+
+  .feedback-header {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .feedback.correct-fb .feedback-header { color: var(--accent); }
+  .feedback.wrong-fb .feedback-header { color: var(--accent3); }
+
+  .explanation {
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.75;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .nuance-note {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--nuance-bg);
+    border: 1px solid rgba(217,119,6,0.4);
+    border-radius: 6px;
+    color: #fcd34d;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .nuance-note strong {
+    color: var(--nuance);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* HIDDEN CLASS */
+  .hidden { display: none !important; }
+
+  /* PROGRESS */
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .progress-bar-bg {
+    flex: 1;
+    min-width: 200px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #34d399);
+    border-radius: 100px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* SCORE MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+  }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .modal-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+    margin: 20px 0;
+    color: var(--text);
+  }
+
+  .modal-score span { color: var(--accent); }
+
+  .modal p {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+
+  .modal-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 12px 28px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #000;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 4px;
+  }
+
+  .modal-btn:hover { background: #34d399; transform: translateY(-1px); }
+
+  .modal-btn.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .modal-btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* SCORE DISPLAY */
+  .score-display {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .score-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+
+  .score-pill.c { background: rgba(5,150,105,0.2); color: var(--accent); border: 1px solid rgba(5,150,105,0.4); }
+  .score-pill.w { background: rgba(220,38,38,0.2); color: var(--accent3); border: 1px solid rgba(220,38,38,0.4); }
+  .score-pill.s { background: rgba(110,231,183,0.1); color: var(--text-muted); border: 1px solid var(--border); }
+
+  /* COMPLETE BUTTON */
+  .complete-btn-wrap {
+    text-align: center;
+    margin-top: 32px;
+  }
+
+  .btn-primary {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 14px 32px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #000;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover { background: #34d399; transform: translateY(-1px); }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .question-card { padding: 20px 16px; }
+    .modal { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="tag">Past Papers · Batches 017–024</div>
+    <h1>Neuro<span>Biochem</span><br>MCQ Bank</h1>
+    <p class="subtitle">Neurosciences · Biochemistry Compiled Totes · Years 2017–2024</p>
+
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-val" id="total-q">0</div><div class="stat-lbl">Questions</div></div>
+      <div class="stat"><div class="stat-val" id="answered-q">0</div><div class="stat-lbl">Answered</div></div>
+      <div class="stat"><div class="stat-val" id="correct-q">0</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat"><div class="stat-val" id="score-pct">—</div><div class="stat-lbl">Score</div></div>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text">0 / 0 answered</div>
+  </div>
+
+  <div class="year-filter" id="year-filter">
+    <span class="year-filter-label">Filter:</span>
+    <button class="year-btn active" data-year="all">All Years</button>
+  </div>
+
+  <div id="quiz-container"></div>
+
+  <div class="complete-btn-wrap">
+    <button class="btn-primary" onclick="showResults()">View My Results</button>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>Quiz Complete!</h2>
+    <div class="modal-score" id="modal-score-display"></div>
+    <div class="score-display" id="modal-breakdown"></div>
+    <p id="modal-msg"></p>
+    <button class="modal-btn" onclick="resetQuiz()">Retry All</button>
+    <button class="modal-btn secondary" onclick="closeModal()">Review Answers</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ─── 2017 ───
+  {
+    year: "2017", num: "Q3",
+    text: "Which enzyme activates AMP in the ubiquitination reaction?",
+    options: ["E1", "E2", "E3"],
+    answer: 0,
+    explanation: "E1 is the ubiquitin-activating enzyme. It uses ATP to form a high-energy thioester bond between ubiquitin's C-terminal glycine and E1's active-site cysteine, 'activating' AMP in the process. E2 (conjugating) transfers ubiquitin from E1, and E3 (ligase) transfers ubiquitin to the substrate protein's lysine residue.",
+    nuance: null
+  },
+  {
+    year: "2017", num: "Q13",
+    text: "Which secondary messenger does dopamine use?",
+    options: ["cAMP", "Janus kinase", "Tyrosine kinase", "Adenylyl cyclase"],
+    answer: 0,
+    explanation: "Dopamine receptors (D1-like and D2-like) are G-protein coupled receptors. D1 receptors activate adenylyl cyclase, increasing cAMP. D2 receptors inhibit adenylyl cyclase, decreasing cAMP. cAMP is the second messenger. Adenylyl cyclase is the enzyme, not the messenger itself. Janus kinase and tyrosine kinase are used by different receptor families (cytokine receptors and growth factor receptors, respectively).",
+    nuance: "Adenylyl cyclase is the enzyme that produces cAMP — it is NOT the second messenger itself. The second messenger is cAMP."
+  },
+  {
+    year: "2017", num: "Q31",
+    text: "What type of receptors does glutamate have?",
+    options: ["Ligand-gated and voltage-gated cation channels", "Only ligand-gated channels", "Only voltage-gated channels", "G-protein coupled receptors only"],
+    answer: 0,
+    explanation: "Glutamate acts on both ionotropic (AMPA, Kainate – ligand-gated Na+/K+ channels) and NMDA receptors (which are both ligand-gated AND voltage-gated, requiring both glutamate binding and membrane depolarization to relieve Mg2+ block). Glutamate also has metabotropic (mGluR) receptors, but in the context of these MCQs, the key feature is the dual ligand + voltage gating of NMDA receptors.",
+    nuance: null
+  },
+  {
+    year: "2017", num: "Q35",
+    text: "Pin prick sensation results in pain for a few seconds. Neurotransmitter involved is:",
+    options: ["GABA", "Glutamate", "Serotonin", "Substance P", "Enkephalin"],
+    answer: 3,
+    explanation: "Substance P is the primary neuropeptide released by primary afferent C-fibers and Aδ-fibers at the dorsal horn during nociception (pain transmission). It is released from small DRG neurons and acts on NK1 receptors. The brief sharp pain from a pin prick specifically involves Substance P for transmission at the dorsal horn synapse. Enkephalins provide endogenous analgesia, not pain transmission.",
+    nuance: null
+  },
+  {
+    year: "2017", num: "Q36",
+    text: "What does dopamine use as its second messenger?",
+    options: ["cAMP", "cGMP", "IP3", "DAG"],
+    answer: 0,
+    explanation: "Dopamine receptors are GPCRs. D1/D5 receptors couple to Gs → activate adenylyl cyclase → ↑cAMP → activate PKA. D2/D3/D4 receptors couple to Gi → inhibit adenylyl cyclase → ↓cAMP. In both cases, cAMP is the central second messenger.",
+    nuance: null
+  },
+  {
+    year: "2017", num: "Q73",
+    text: "Which receptor/modulation system is associated with Nerve Growth Factor (NGF)?",
+    options: ["cAMP", "cGMP", "PKA", "Tyrosine kinase receptor"],
+    answer: 3,
+    explanation: "NGF binds to TrkA (Tropomyosin receptor kinase A), which is a receptor tyrosine kinase (RTK). Upon NGF binding, TrkA dimerizes and autophosphorylates tyrosine residues, activating downstream pathways (MAPK/ERK, PI3K/Akt) promoting neuronal survival and differentiation. cAMP/PKA is used by GPCRs like dopamine receptors.",
+    nuance: null
+  },
+  {
+    year: "2017", num: "Q90",
+    text: "Valproic acid acts on the receptor of a major activating neurotransmitter. That neurotransmitter is converted by an enzymatic reaction to a major inhibitory neurotransmitter found in the cerebellar cortex. What neurotransmitter is formed?",
+    options: ["Dopamine", "GABA", "Glycine", "Substance P", "Serotonin"],
+    answer: 1,
+    explanation: "Valproic acid acts on glutamate receptors (glutamate = major excitatory/activating NT). Glutamate is converted to GABA by glutamate decarboxylase (GAD), using pyridoxal phosphate (Vitamin B6) as cofactor. GABA is the major inhibitory neurotransmitter and is the primary inhibitory NT in the cerebellar cortex (released by Purkinje cells onto deep cerebellar nuclei). Glycine is the inhibitory NT of the spinal cord/brainstem.",
+    nuance: null
+  },
+  {
+    year: "2017", num: "Q92",
+    text: "What is the precursor of Serotonin?",
+    options: ["Tryptophan", "Tyrosine", "Phenylalanine", "Histidine"],
+    answer: 0,
+    explanation: "Serotonin (5-hydroxytryptamine, 5-HT) is synthesized from the essential amino acid Tryptophan in two steps: (1) Tryptophan → 5-hydroxytryptophan (5-HTP) by tryptophan hydroxylase (rate-limiting step, requires BH4). (2) 5-HTP → Serotonin by aromatic L-amino acid decarboxylase (AAAD), requires pyridoxal phosphate. Tryptophan also forms niacin (Vitamin B3).",
+    nuance: null
+  },
+
+  // ─── 2018 ───
+  {
+    year: "2018", num: "Q5",
+    text: "What is the starting sugar of O-linked glycosylation?",
+    options: ["Dolichol phosphate attached to amino acid", "Hexose sugar (GalNAc) attached to amino acid", "Sugar attached to nucleotide"],
+    answer: 1,
+    explanation: "In O-linked glycosylation, GalNAc (N-acetylgalactosamine) is the first sugar directly attached to the hydroxyl group of Serine or Threonine residues. This occurs in the Golgi apparatus, without a dolichol-phosphate carrier. N-linked glycosylation (by contrast) begins with dolichol phosphate in the ER membrane. The sugar is transferred from a UDP-sugar nucleotide donor, but it attaches directly to the amino acid.",
+    nuance: "Dolichol phosphate is used in N-linked glycosylation (ER), NOT O-linked. O-linked glycosylation starts directly with GalNAc → Ser/Thr in the Golgi."
+  },
+  {
+    year: "2018", num: "Q10",
+    text: "Two neurotransmitters increase in the awake/alert state and completely disappear in deep sleep. What is the location of these neurotransmitters?",
+    options: ["Raphe nucleus and locus coeruleus", "Raphe nucleus and substantia nigra", "Locus coeruleus and substantia nigra", "Nucleus basalis and substantia nigra"],
+    answer: 0,
+    explanation: "The two neurotransmitters that show maximal activity during wakefulness and cease firing in deep (NREM) sleep are: (1) Serotonin — released from the Raphe nuclei (in the brainstem). (2) Norepinephrine — released from the Locus Coeruleus (in the pons). Both are part of the ascending reticular activating system (ARAS) that maintains arousal.",
+    nuance: null
+  },
+  {
+    year: "2018", num: "Q11",
+    text: "What is the precursor of serotonin (the neurotransmitter in the raphe nucleus)?",
+    options: ["Tryptophan", "Riboflavin", "Niacin"],
+    answer: 0,
+    explanation: "Serotonin is synthesized from Tryptophan (an essential amino acid). The pathway: Tryptophan → 5-HTP (by tryptophan hydroxylase) → Serotonin (by AAAD/DOPA decarboxylase).",
+    nuance: null
+  },
+  {
+    year: "2018", num: "Q12",
+    text: "The precursor of serotonin (tryptophan) also forms which vitamin?",
+    options: ["Pyridoxine (B6)", "Thiamine (B1)", "Niacin (B3)"],
+    answer: 2,
+    explanation: "Tryptophan is the precursor of both Serotonin AND Niacin (Vitamin B3). The kynurenine pathway converts tryptophan → niacin (NAD+/NADP+). This is why severe niacin deficiency (pellagra) can occur if dietary tryptophan is also low, and why carcinoid syndrome (excess serotonin production) can cause niacin deficiency.",
+    nuance: null
+  },
+  {
+    year: "2018", num: "Q14",
+    text: "Which second messenger is used by dopamine?",
+    options: ["cAMP", "Janus kinase", "cGMP", "IP3"],
+    answer: 0,
+    explanation: "Dopamine receptors are GPCRs using cAMP as second messenger. D1/D5 → Gs → ↑cAMP (via adenylyl cyclase). D2/D3/D4 → Gi → ↓cAMP. cAMP then activates PKA which phosphorylates downstream targets. IP3 is used by Gq-coupled receptors. cGMP is used by NO/ANP pathways.",
+    nuance: null
+  },
+  {
+    year: "2018", num: "Q28",
+    text: "Functionally, Presenilin-1 is a(n):",
+    options: ["Alpha secretase", "Beta secretase", "Gamma secretase", "Chaperone", "Lipoprotein"],
+    answer: 2,
+    explanation: "Presenilin-1 (PS1) is the catalytic subunit of the gamma-secretase complex, a protease that cleaves amyloid precursor protein (APP) within its transmembrane domain. Mutations in PSEN1 are the most common cause of early-onset familial Alzheimer's disease, as mutant PS1 shifts gamma-secretase cleavage to produce more amyloidogenic Aβ42 over Aβ40. Beta-secretase (BACE1) cleaves APP at a different site upstream.",
+    nuance: null
+  },
+  {
+    year: "2018", num: "Q30",
+    text: "The descending tracts that cause positive Babinski's sign use which neurotransmitter?",
+    options: ["GABA", "Dopamine", "Glutamate", "Serotonin", "Norepinephrine"],
+    answer: 0,
+    explanation: "A positive Babinski's sign indicates upper motor neuron (UMN) lesion. Normally, the corticospinal tract (UMN) descends and activates inhibitory interneurons in the spinal cord that release GABA, which suppresses the Babinski reflex. When this GABA-ergic inhibition is lost (UMN lesion), Babinski's sign becomes positive. So the descending tracts responsible for inhibiting (and whose loss reveals) Babinski's sign use GABA-ergic interneurons.",
+    nuance: "This question is sometimes interpreted as 'what neurotransmitter do the descending corticospinal tract fibers use?' — those fibers use Glutamate. But the answer accepted in context of 'causing positive Babinski' relates to loss of GABA inhibition. The answer marked is GABA."
+  },
+  {
+    year: "2018", num: "Q36",
+    text: "Which of the following causes activation of primary afferent fibers for nociception?",
+    options: ["Prostaglandins", "Leukotrienes", "Calcitonin", "Substance P", "Bradykinin"],
+    answer: 4,
+    explanation: "Bradykinin is the most potent activator of primary afferent nociceptors (C-fibers and Aδ-fibers). It directly depolarizes nociceptors by acting on B1/B2 receptors. Prostaglandins (PGE2) sensitize nociceptors (lower their threshold) but don't directly activate them — hence NSAIDs reduce pain by inhibiting PG synthesis. Substance P is released BY activated nociceptors, not what activates them. Bradykinin both activates and sensitizes nociceptors.",
+    nuance: "Prostaglandins sensitize (lower threshold of) nociceptors. Bradykinin directly ACTIVATES nociceptors. This distinction is important."
+  },
+  {
+    year: "2018", num: "Q43",
+    text: "Which sphingolipidosis is X-linked?",
+    options: ["Niemann-Pick disease", "Fabry's disease", "Gaucher disease", "Tay-Sachs disease"],
+    answer: 1,
+    explanation: "Fabry's disease is the only X-linked sphingolipidosis. It is caused by deficiency of alpha-galactosidase A, leading to accumulation of globotriaosylceramide (Gb3) in vascular endothelium, causing burning pain in extremities, angiokeratomas, and renal/cardiac disease. All other major sphingolipidoses (Niemann-Pick, Gaucher, Tay-Sachs, Krabbe, Metachromatic leukodystrophy) are autosomal recessive.",
+    nuance: null
+  },
+
+  // ─── 2019 ───
+  {
+    year: "2019", num: "Q7",
+    text: "How does pain get mediated (transmitted) to the CNS?",
+    options: ["Substance P", "Bradykinin", "Endorphins", "Enkephalins"],
+    answer: 0,
+    explanation: "Substance P is the primary neurotransmitter for pain transmission from primary afferent neurons (C-fibers, Aδ-fibers) to the dorsal horn of the spinal cord (synapsing onto second-order neurons). Bradykinin activates peripheral nociceptors. Endorphins and enkephalins are endogenous opioids that INHIBIT pain — they are analgesic, not pain-transmitting.",
+    nuance: null
+  },
+  {
+    year: "2019", num: "Q9",
+    text: "Beta-endorphins have which of the following functions?",
+    options: ["Sleep", "Hunger", "Pain transmission", "Analgesia", "Satiety"],
+    answer: 3,
+    explanation: "Beta-endorphins are endogenous opioid peptides released from the pituitary (anterior) and hypothalamus. They bind to mu-opioid receptors and produce powerful analgesia (pain relief). They also contribute to euphoria and stress response. They are NOT pain transmitters — they are pain INHIBITORS. Neuropeptide Y is associated with hunger/appetite.",
+    nuance: null
+  },
+  {
+    year: "2019", num: "Q10",
+    text: "Protein folding in vitro — what is important for the first step?",
+    options: ["ATP", "ADP", "E1", "E2", "E3"],
+    answer: 0,
+    explanation: "In vitro protein folding assisted by chaperones (particularly Hsp70/Hsc70) requires ATP. The chaperone binds misfolded/unfolded proteins in its ADP-bound state (high affinity), then ATP binding causes conformational change releasing the substrate for refolding attempts. ATP hydrolysis resets the cycle. Without ATP, the chaperone cannot complete the folding cycle. E1/E2/E3 are enzymes in the ubiquitination/degradation pathway, not folding.",
+    nuance: null
+  },
+  {
+    year: "2019", num: "Q29",
+    text: "What is the function of Neuropeptide Y?",
+    options: ["Sleep", "Pain transmission", "Pain analgesia", "Hunger", "Satiety"],
+    answer: 3,
+    explanation: "Neuropeptide Y (NPY) is one of the most potent orexigenic (appetite-stimulating) peptides in the brain. It is released from the arcuate nucleus of the hypothalamus and acts to increase food intake (hunger). NPY/AgRP neurons are the major hunger-promoting hypothalamic neurons. Leptin inhibits NPY release. Ghrelin stimulates NPY release.",
+    nuance: null
+  },
+  {
+    year: "2019", num: "Q61",
+    text: "Pin prick sensation — what neurotransmitter is responsible?",
+    options: ["Enkephalin", "Glutamate", "GABA", "Substance P", "Serotonin"],
+    answer: 3,
+    explanation: "Substance P is the neuropeptide released from primary afferent neurons (C-fibers) at the dorsal horn synapses to transmit nociceptive (pain) signals. The pin prick activates Aδ-fibers (sharp/acute pain) and C-fibers (slow/burning pain); both use Substance P for synaptic transmission in the dorsal horn. Glutamate is also released but Substance P is specifically associated with pain transmission in these questions.",
+    nuance: null
+  },
+  {
+    year: "2019", num: "Q86",
+    text: "The main energy source of the brain is:",
+    options: ["Glucose", "Fatty acids", "Ketone bodies"],
+    answer: 0,
+    explanation: "The brain preferentially uses glucose as its primary energy source under normal conditions. The brain consumes ~20% of the body's glucose despite being ~2% of body weight. The blood-brain barrier (BBB) has GLUT1 transporters for glucose. The brain cannot use free fatty acids (they cannot cross the BBB). During prolonged fasting/starvation, the brain can adapt to use ketone bodies (acetoacetate, beta-hydroxybutyrate) as an alternative fuel.",
+    nuance: null
+  },
+  {
+    year: "2019", num: "Q95",
+    text: "What causes a protein to go from process 1 to process 2 (folding without help — spontaneous folding)?",
+    options: ["Primary structure", "Secondary structure", "Tertiary structure"],
+    answer: 0,
+    explanation: "The primary structure (the sequence of amino acids) determines ALL higher-order folding. As Anfinsen's experiment showed, the information for a protein's native 3D shape is encoded entirely in its amino acid sequence. Thermodynamically, a protein folds spontaneously to minimize free energy because of its primary structure (hydrophobic interactions, disulfide bonds, electrostatic interactions are all determined by which amino acids are present and in what order).",
+    nuance: null
+  },
+  {
+    year: "2019", num: "Q99",
+    text: "When excess glutamate is given, it causes:",
+    options: [
+      "Activation of ligand-gated AND voltage-gated cation channels",
+      "Activation of voltage-gated and ligand-gated anion channels",
+      "Voltage-gated cation channels only",
+      "Ligand-gated cation channels only"
+    ],
+    answer: 0,
+    explanation: "Glutamate acts on AMPA/Kainate receptors (purely ligand-gated cation channels → Na+/K+ influx) and NMDA receptors, which are uniquely BOTH ligand-gated AND voltage-gated — they require glutamate binding (ligand) AND membrane depolarization (voltage, to relieve Mg2+ block) to open. Ca2+ influx through NMDA receptors in excess causes excitotoxicity (neuronal death via Ca2+ overload → mitochondrial dysfunction, caspase activation).",
+    nuance: null
+  },
+
+  // ─── 2020 ───
+  {
+    year: "2020", num: "Q3",
+    text: "NGF exerts its effects by increasing the activity of which cellular mechanism?",
+    options: [
+      "Receptor tyrosine kinase",
+      "Intranuclear hormone response elements",
+      "Inositol triphosphate/diacylglycerol",
+      "Cyclic AMP/protein kinase A",
+      "Cyclic GMP/protein kinase G"
+    ],
+    answer: 0,
+    explanation: "Nerve Growth Factor (NGF) binds to TrkA receptor, a receptor tyrosine kinase (RTK). Ligand binding causes TrkA dimerization → autophosphorylation of intracellular tyrosine residues → recruitment of adaptor proteins → activation of PI3K/Akt (survival), MAPK/ERK (differentiation, growth), and PLCγ pathways. This is distinct from GPCRs (cAMP) or nuclear receptors.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q4",
+    text: "Neuropeptide Y is associated with which function?",
+    options: ["Analgesia", "Pain transmission", "Sleep", "Satiety", "Hunger"],
+    answer: 4,
+    explanation: "NPY is the most potent orexigenic (hunger-stimulating) peptide. Released from arcuate nucleus neurons, it stimulates feeding behavior and decreases energy expenditure. It acts on Y1 and Y5 receptors in the hypothalamus. NPY levels are high in fasted animals and decrease after feeding.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q5",
+    text: "Substance P is associated with which function?",
+    options: ["Analgesia", "Pain transmission", "Sleep", "Satiety", "Hunger"],
+    answer: 1,
+    explanation: "Substance P is an 11-amino acid neuropeptide (member of the tachykinin family) that is the primary neurotransmitter for nociceptive (pain) signal transmission in primary afferent neurons. It acts on NK1 (neurokinin-1) receptors in the dorsal horn. NK1 receptor antagonists are being investigated as analgesics.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q20",
+    text: "What neurotransmitter does the Raphe Nucleus release?",
+    options: ["Norepinephrine", "Serotonin", "Acetylcholine"],
+    answer: 1,
+    explanation: "The Raphe nuclei (located in the brainstem midline) are the primary source of serotonin (5-HT) in the CNS. Serotonin from raphe nuclei projects widely throughout the brain, modulating mood, sleep, appetite, and cognition. SSRIs (selective serotonin reuptake inhibitors) target this system for depression treatment.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q21",
+    text: "What neurotransmitter does the Locus Coeruleus release?",
+    options: ["Norepinephrine", "Serotonin", "Acetylcholine"],
+    answer: 0,
+    explanation: "The Locus Coeruleus (LC), located in the pons, is the primary source of norepinephrine (noradrenaline) in the CNS. It projects throughout the cerebral cortex, limbic system, and spinal cord, playing key roles in attention, arousal, stress response, and the fight-or-flight reaction. LC firing is maximal during wakefulness/stress and minimal during sleep.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q31",
+    text: "Which enzyme is deficient in Gaucher's disease?",
+    options: ["Alpha-glucocerebrosidase", "Arylsulfatase", "Alpha-galactosidase", "Sphingomyelinase", "Hexosaminidase"],
+    answer: 0,
+    explanation: "Gaucher's disease is caused by deficiency of glucocerebrosidase (beta-glucosidase/acid beta-glucosidase), leading to accumulation of glucocerebroside in macrophages (Gaucher cells) in the liver, spleen, and bone marrow. It is the most common lysosomal storage disorder. Treatment: enzyme replacement therapy (imiglucerase). The classic finding is 'crinkled paper' cytoplasm in Gaucher cells.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q32",
+    text: "Which enzyme is deficient in Niemann-Pick disease?",
+    options: ["Alpha-glucosidase", "Arylsulfatase", "Alpha-galactosidase", "Sphingomyelinase", "Hexosaminidase"],
+    answer: 3,
+    explanation: "Niemann-Pick disease (Types A and B) is caused by deficiency of sphingomyelinase, leading to accumulation of sphingomyelin in lysosomes of macrophages in the liver, spleen, and brain. Type A presents in infancy with severe neurological deterioration and death by age 3. Type C is caused by a cholesterol trafficking defect (NPC1/NPC2 mutation) — different mechanism.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q33",
+    text: "O-linked glycosylation occurs on which amino acid?",
+    options: ["Alanine", "Glycine", "Lysine", "Threonine", "Asparagine"],
+    answer: 3,
+    explanation: "O-linked glycosylation attaches sugars to the hydroxyl (-OH) group of Serine or Threonine residues. The first sugar added is typically GalNAc. Asparagine (N) is where N-linked glycosylation occurs, at the consensus sequence Asn-X-Ser/Thr. This is a common exam distinction: N-linked → Asparagine; O-linked → Serine/Threonine.",
+    nuance: "Both Serine and Threonine can accept O-linked sugars. Threonine was the answer here since Serine was not listed."
+  },
+  {
+    year: "2020", num: "Q47",
+    text: "Large quantities of glutamate cause excitotoxic injury. The receptor responsible acts via:",
+    options: [
+      "G-protein coupled receptor",
+      "Ligand and voltage-gated cation channel",
+      "Ligand and voltage-gated anion channel",
+      "Tyrosine kinase receptor",
+      "Voltage-gated cation channel"
+    ],
+    answer: 1,
+    explanation: "Glutamate excitotoxicity is primarily mediated by NMDA receptors, which are uniquely both ligand-gated (require glutamate and glycine binding) AND voltage-gated (require membrane depolarization to displace the Mg2+ block). Excessive Ca2+ influx through open NMDA channels → mitochondrial dysfunction → ROS generation → apoptosis/necrosis. This underlies neuronal damage in stroke, epilepsy, and TBI.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q67",
+    text: "An infant with mitochondrial depletion syndrome has hypotonia and weakness. Synthesis of which neurotransmitter is compromised?",
+    options: ["Acetylcholine", "Dopamine", "Epinephrine", "GABA", "Serotonin"],
+    answer: 0,
+    explanation: "Acetylcholine (ACh) synthesis requires acetyl-CoA, which is produced primarily by mitochondria through pyruvate dehydrogenase and the TCA cycle. Mitochondrial depletion syndrome severely impairs ATP and acetyl-CoA production. Since ACh is directly made from acetyl-CoA + choline (by choline acetyltransferase), it is the most directly affected. Clinically, this manifests as neuromuscular junction dysfunction → hypotonia and weakness (similar to myasthenic features).",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q68",
+    text: "Which brain regions contain neurotransmitters that are NOT active as a person goes into deep sleep?",
+    options: [
+      "Locus Coeruleus and Raphe Nucleus",
+      "Substantia Nigra and Locus Coeruleus",
+      "Nucleus Basalis of Meynert and Substantia Nigra",
+      "Nucleus Basalis of Meynert and Raphe Nucleus"
+    ],
+    answer: 0,
+    explanation: "The Locus Coeruleus (NE) and Raphe Nucleus (Serotonin) are both part of the ascending arousal system. Their neurons fire maximally during wakefulness and arousal, progressively less during NREM sleep, and virtually stop firing during REM sleep. This cessation of firing allows sleep to occur. The Substantia Nigra (Dopamine) continues firing during sleep.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q76",
+    text: "A medical student cut his face shaving. The FIRST sensation felt was sharp pain. Which nerve fiber carries this?",
+    options: ["A-alpha", "A-beta", "A-delta", "Beta", "C-fibres"],
+    answer: 2,
+    explanation: "Sharp, well-localized 'first pain' (fast pain) is carried by Aδ (A-delta) fibers — small, thinly myelinated fibers. They conduct at 5–30 m/s. This is the initial sharp sensation. Second/slow pain (burning, aching, diffuse) is carried by unmyelinated C-fibers (0.5–2 m/s) and uses Substance P. A-alpha fibers carry proprioception/motor; A-beta carries mechanoreception/touch.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q92",
+    text: "A researcher stimulates protein folding in vitro. The molecule essential for the reaction to proceed is:",
+    options: ["ADP", "ATP", "E1 ligase", "E2 ligase", "E3 ligase"],
+    answer: 1,
+    explanation: "Chaperone-assisted protein folding (e.g., by Hsp70) requires ATP. The chaperone-substrate cycle: substrate binds to ADP-bound chaperone (high affinity) → ATP binds → conformational change → substrate released for folding → ATP hydrolysis resets cycle. Without ATP, chaperones cannot cycle and folding is impaired. E1/E2/E3 are involved in ubiquitin-mediated protein degradation, not folding.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q93",
+    text: "What is the main source of energy for the brain?",
+    options: ["Glucose", "Hexose", "Sucrose", "Lactose", "Proteins"],
+    answer: 0,
+    explanation: "The brain uses glucose as its primary fuel under normal conditions. Neurons express GLUT3 transporters (high affinity, low Km for glucose). The brain uses ~120g of glucose per day. Unlike most other tissues, the brain cannot use fatty acids. During starvation > 3 weeks, ketone bodies (from fat metabolism in the liver) can provide up to 75% of the brain's energy.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q94",
+    text: "Protein labelled B in the ubiquitination diagram — which amino acid residue is required for degradation?",
+    options: ["Asparagine", "Histidine", "Arginine", "Lysine"],
+    answer: 3,
+    explanation: "Ubiquitin chains are attached to Lysine residues on substrate proteins. The isopeptide bond forms between ubiquitin's C-terminal glycine and the ε-amino group of a lysine on the target protein. Polyubiquitin chains (typically K48-linked) mark proteins for 26S proteasome-mediated degradation. The N-end rule also shows that proteins with certain N-terminal residues are ubiquitinated on internal lysines.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q95",
+    text: "In process 3 (proteasomal degradation), structure C recognizes which protein modification?",
+    options: ["Phosphorylation", "Methylation", "Ubiquitination", "Glycosylation", "Acetylation"],
+    answer: 2,
+    explanation: "The 19S regulatory cap of the 26S proteasome contains ubiquitin receptors (e.g., Rpn10, Rpn13) that recognize polyubiquitin chains (typically K48-linked chains of ≥4 ubiquitins) on substrate proteins. This ubiquitin tag is what targets proteins for proteasomal degradation. Deubiquitinases (DUBs) then remove ubiquitin for recycling before the protein is threaded into the 20S catalytic core.",
+    nuance: null
+  },
+  {
+    year: "2020", num: "Q116",
+    text: "35-year-old banker with excessive daytime sleepiness despite adequate night sleep. Caused by loss of neurotransmitter in lateral hypothalamic neurons. Most likely neurotransmitter deficit:",
+    options: ["ACh", "Histamine", "Norepinephrine", "Orexin", "Serotonin"],
+    answer: 3,
+    explanation: "This describes Narcolepsy. The lateral hypothalamus contains orexin (hypocretin)-producing neurons. Loss of these neurons/orexin signaling causes narcolepsy type 1, characterized by excessive daytime sleepiness, cataplexy, sleep paralysis, and hypnagogic hallucinations. CSF orexin-A levels are undetectable in narcolepsy type 1. Orexin normally promotes wakefulness and coordinates arousal with the LC, Raphe, and Tuberomammillary nuclei.",
+    nuance: null
+  },
+
+  // ─── 2021 ───
+  {
+    year: "2021", num: "Q9",
+    text: "The descending tracts that cause positive Babinski's sign use which neurotransmitter?",
+    options: ["GABA", "Dopamine", "Glutamate", "Serotonin", "Norepinephrine"],
+    answer: 0,
+    explanation: "A positive Babinski's sign results from loss of UMN inhibitory control. The corticospinal tract normally activates GABA-ergic inhibitory interneurons in the spinal cord that suppress the plantar reflex. When this inhibition is lost (UMN lesion → less GABA-ergic input), the Babinski sign becomes extensor/positive. The descending tracts responsible for this inhibitory control employ GABA through interneurons.",
+    nuance: "The corticospinal tract fibers themselves use Glutamate, but the functional pathway that suppresses Babinski uses GABA-ergic interneurons. The marked answer is GABA."
+  },
+  {
+    year: "2021", num: "Q33",
+    text: "Glutamate excitotoxicity occurs via which receptor?",
+    options: [
+      "Ligand and voltage-gated cation channel (NMDA receptor)",
+      "G-protein coupled receptor",
+      "Ligand-gated anion channel",
+      "Voltage-gated Ca2+ channel"
+    ],
+    answer: 0,
+    explanation: "NMDA (N-methyl-D-aspartate) receptors mediate glutamate excitotoxicity. They are unique dual-gated channels: they require (1) glutamate binding (ligand-gated) AND (2) membrane depolarization to remove the Mg2+ block (voltage-gated). This allows large Ca2+ influx. Excess Ca2+ activates calpains, phospholipases, endonucleases, and NOS → neuronal death. This mechanism is central to ischemic stroke damage.",
+    nuance: null
+  },
+  {
+    year: "2021", num: "Q60",
+    text: "A pin prick was felt. What neurotransmitter carries out this pain sensation?",
+    options: ["Enkephalins", "Substance P", "Serotonin", "GABA", "Glutamate"],
+    answer: 1,
+    explanation: "Substance P is the primary pain-transmitting neuropeptide from primary afferent neurons to the dorsal horn. After a pin prick, Aδ and C fibers are activated → they release Substance P (and glutamate) at the dorsal horn → activation of second-order neurons → pain signal ascends via spinothalamic tract. Enkephalins INHIBIT this process (analgesia).",
+    nuance: null
+  },
+  {
+    year: "2021", num: "Q101",
+    text: "Soldiers who experienced reward from consuming substances to cope with PTSD — this is due to increased activity in pathways using which neurotransmitter?",
+    options: ["Acetylcholine", "Dopamine", "GABA", "Norepinephrine", "Serotonin"],
+    answer: 1,
+    explanation: "The mesolimbic dopamine pathway (VTA → nucleus accumbens) is the brain's reward circuit. Drugs of abuse (opioids, cocaine, amphetamines, alcohol) all increase dopamine in the nucleus accumbens, producing euphoria and reinforcing drug-seeking behavior. This is the neurobiological basis of addiction and is why PTSD patients may seek substances for that dopamine-mediated 'reward' feeling.",
+    nuance: null
+  },
+  {
+    year: "2021", num: "Q106",
+    text: "Why does the brain cycle between glycolysis and the pentose phosphate pathway (PPP)?",
+    options: [
+      "Low reactive oxygen species production",
+      "More NADH & FADH2",
+      "Quick passage into TCA cycle",
+      "Gives more ATP",
+      "Gives more glucose"
+    ],
+    answer: 0,
+    explanation: "The brain switches to the Pentose Phosphate Pathway (PPP) to generate NADPH (not NADH). NADPH is essential for: (1) Glutathione reductase activity (GSH regeneration) — the major antioxidant defense in neurons. (2) Fatty acid synthesis. Neurons are highly susceptible to oxidative stress; NADPH-dependent glutathione recycling reduces reactive oxygen species (ROS). PPP produces less ATP than glycolysis but provides crucial antioxidant protection.",
+    nuance: "The answer is 'decreased ROS' or 'low ROS production.' NADPH regenerates reduced glutathione which scavenges ROS."
+  },
+  {
+    year: "2021", num: "Q107",
+    text: "In the CNS, astrocytes help provide energy metabolites to surrounding neurons. What is this mechanism called?",
+    options: ["Lactate Shuttle", "Energy Shuttle", "NADH Shuttle", "Carnitine Shuttle", "Glutamate-Glutamine Shuttle"],
+    answer: 0,
+    explanation: "The Astrocyte-Neuron Lactate Shuttle (ANLS): Astrocytes take up glucose → convert it to lactate via glycolysis → export lactate via MCT4 transporters → neurons take up lactate via MCT2 → convert lactate to pyruvate → enter TCA cycle for ATP production. This allows neurons to efficiently use astrocyte-derived lactate as fuel, especially during high neuronal activity. The Glutamate-Glutamine shuttle is a separate mechanism for neurotransmitter recycling.",
+    nuance: null
+  },
+
+  // ─── 2022 ───
+  {
+    year: "2022", num: "Q6",
+    text: "Which cell projects GABA to the cerebellar nuclei?",
+    options: ["Purkinje cells", "Granule cells", "Golgi cells", "Basket cells"],
+    answer: 0,
+    explanation: "Purkinje cells are the sole output neurons of the cerebellar cortex. They are large GABAergic inhibitory neurons that project from the cerebellar cortex to the deep cerebellar nuclei (dentate, interposed, fastigial). This GABA-ergic projection provides tonic inhibition of the deep nuclei. Purkinje cells receive excitatory input from climbing fibers (inferior olive, using glutamate) and parallel fibers (granule cells, using glutamate).",
+    nuance: null
+  },
+  {
+    year: "2022", num: "Q16",
+    text: "The brain prefers which substance for energy metabolism?",
+    options: ["Mannose", "Glucose", "Fatty acids", "Glycogen"],
+    answer: 1,
+    explanation: "Glucose is the preferred and primary energy substrate for the brain. Neurons predominantly express GLUT3 (high affinity glucose transporter) and astrocytes express GLUT1. The brain cannot oxidize free fatty acids (they cannot cross the BBB). In starvation, ketone bodies serve as alternative fuel. Mannose can be used but is not preferred. Glycogen is stored in astrocytes but not neurons.",
+    nuance: null
+  },
+  {
+    year: "2022", num: "Q18",
+    text: "Four-limb spasticity caused by lack of inhibition by UMN that is utilizing what neurotransmitter?",
+    options: ["GABA", "ACh", "Dopamine", "Glutamate"],
+    answer: 0,
+    explanation: "Upper motor neurons (UMN) provide inhibitory control of spinal reflexes via GABA-ergic interneurons. UMN lesion (e.g., bilateral corticospinal tract damage) removes this GABA-mediated inhibition → spasticity, hyperreflexia, clonus, and positive Babinski. Four-limb spasticity suggests a cervical spinal cord lesion or bilateral cortical lesion affecting both corticospinal tracts.",
+    nuance: null
+  },
+  {
+    year: "2022", num: "Q21",
+    text: "Fibers from the precentral gyrus synapsing on ventral motor neurons use which neurotransmitter?",
+    options: ["Norepinephrine", "Glutamate", "Dopamine", "GABA"],
+    answer: 1,
+    explanation: "The corticospinal tract (pyramidal tract) originates from upper motor neurons in the precentral gyrus (primary motor cortex). These neurons are glutamatergic — they release glutamate at synapses onto spinal interneurons and lower motor neurons (in the ventral horn). Glutamate excites these neurons to produce voluntary movement. GABA-ergic interneurons then modulate the output.",
+    nuance: null
+  },
+  {
+    year: "2022", num: "Q28",
+    text: "In the ubiquitination diagram, ubiquitin chain (labelled B) was attached to which amino acid?",
+    options: ["Arginine", "Cysteine", "Histidine", "Lysine", "Methionine"],
+    answer: 3,
+    explanation: "Ubiquitin is conjugated to substrate proteins via an isopeptide bond between ubiquitin's C-terminal glycine and the ε-amino group of a Lysine residue on the target protein. Polyubiquitin chains form by linking additional ubiquitins through K48 (proteasomal degradation signal) or K63 (DNA repair, signaling). The E3 ubiquitin ligase determines substrate specificity.",
+    nuance: null
+  },
+  {
+    year: "2022", num: "Q35",
+    text: "Mother brings son with burning sensations in extremities — same as uncle. Substance responsible comes from:",
+    options: ["Lecithin", "Plasmalogen", "Ceramide"],
+    answer: 2,
+    explanation: "This describes Fabry's disease (X-linked, explains uncle's transmission). It is caused by deficiency of alpha-galactosidase A → accumulation of globotriaosylceramide (Gb3), a glycosphingolipid derived from Ceramide. Ceramide is the backbone of all sphingolipids. Clinical features: burning pain in extremities (neuropathic pain), angiokeratomas, corneal opacity, renal failure, and cardiomyopathy.",
+    nuance: null
+  },
+  {
+    year: "2022", num: "Q46",
+    text: "What causes a protein to go from process 1 to process 2 (folding without help — spontaneous folding)?",
+    options: ["Primary structure", "Secondary structure", "Tertiary structure"],
+    answer: 0,
+    explanation: "Anfinsen's dogma: The amino acid sequence (primary structure) contains all the information necessary for a protein to fold into its native 3D conformation. The hydrophobic effect, hydrogen bonds, van der Waals interactions, and disulfide bonds — all dictated by the primary sequence — drive spontaneous folding. Chaperones assist folding in vivo but are not required for proteins that can fold spontaneously.",
+    nuance: null
+  },
+  {
+    year: "2022", num: "Q58",
+    text: "Synapse in ventral horn of spinal cord. Neurotransmitter involved?",
+    options: ["Glutamate", "GABA", "Acetylcholine", "Glycine"],
+    answer: 0,
+    explanation: "The ventral horn of the spinal cord is where upper motor neuron (UMN) corticospinal fibers synapse onto interneurons and lower motor neurons (LMN). The UMN fibers are glutamatergic. Additionally, the LMNs themselves release acetylcholine at the neuromuscular junction. In this context of descending UMN→ventral horn synapse, the neurotransmitter is Glutamate.",
+    nuance: null
+  },
+
+  // ─── 2023 ───
+  {
+    year: "2023", num: "Q6",
+    text: "Which neurotransmitter is associated with the Tuberomammillary nucleus?",
+    options: ["Serotonin", "Histamine", "Norepinephrine", "Dopamine", "Glutamate"],
+    answer: 1,
+    explanation: "The Tuberomammillary nucleus (TMN) in the posterior hypothalamus is the sole source of histaminergic neurons in the CNS. TMN neurons project throughout the brain and promote wakefulness and arousal. Histamine H1 receptor antagonists (antihistamines like diphenhydramine) cause drowsiness by blocking this pathway. TMN histaminergic neurons fire during wakefulness and are silent during sleep.",
+    nuance: null
+  },
+  {
+    year: "2023", num: "Q7",
+    text: "Which neurotransmitter is associated with the Raphe nucleus?",
+    options: ["Serotonin", "Histamine", "Norepinephrine", "Dopamine", "Glutamate"],
+    answer: 0,
+    explanation: "The Raphe nuclei, a series of nuclei in the brainstem midline, are the primary source of serotonin (5-HT) in the CNS. Projections from the dorsal and median raphe nuclei innervate the entire forebrain. Serotonin modulates mood, sleep, appetite, pain, and cognitive functions. Reduced serotonin activity is associated with depression.",
+    nuance: null
+  },
+  {
+    year: "2023", num: "Q23",
+    text: "Which of the following pathways uses dopamine?",
+    options: ["Rubrospinal", "Nigrostriatal", "Corticospinal", "Olivospinal", "Spinotectal"],
+    answer: 1,
+    explanation: "The Nigrostriatal pathway (substantia nigra pars compacta → striatum/caudate-putamen) is dopaminergic. It is essential for motor control, and its degeneration causes Parkinson's disease. Four major dopaminergic pathways exist: (1) Nigrostriatal (motor), (2) Mesolimbic (reward/addiction), (3) Mesocortical (cognition/working memory), (4) Tuberoinfundibular (inhibits prolactin). The corticospinal and rubrospinal tracts use Glutamate.",
+    nuance: null
+  },
+  {
+    year: "2023", num: "Q40",
+    text: "A neuron has a specific isoenzyme that allows it to modulate glucose influx. Which isoenzyme was it?",
+    options: ["Pyruvate Kinase M1", "Pyruvate Kinase M2", "Pyruvate Dehydrogenase", "CK-MB", "CK-BB"],
+    answer: 1,
+    explanation: "Pyruvate Kinase M2 (PKM2) is an isoenzyme that can be regulated and even inhibited (unlike PKM1 which is constitutively active). PKM2 is found in cells with high proliferative/metabolic demands and allows metabolic flexibility. In this question, PKM2 is the isoenzyme allowing the neuron to modulate glucose influx/usage. CK-BB is the creatine kinase isoform in the brain, but is not about glucose flux modulation.",
+    nuance: "This question is debated. PKM2 allows flexible regulation of glucose flux. CK-BB is the brain-specific creatine kinase. The context about modulating glucose influx points to PKM2."
+  },
+  {
+    year: "2023", num: "Q41",
+    text: "Researcher mutates GLUT-1 on neurons and MCT-4 on oligodendrocytes — finds decreased myelination. Which molecule is now deficient?",
+    options: ["Glucose", "Mannose", "Lactate", "ATP", "Others"],
+    answer: 2,
+    explanation: "MCT-4 (Monocarboxylate Transporter 4) on astrocytes/oligodendrocytes exports lactate. MCT-2 on neurons imports lactate. If MCT-4 is mutated on oligodendrocytes, they cannot export lactate for neurons' fuel. More critically for myelination: oligodendrocytes use lactate as a key energy substrate for myelin synthesis. Deficiency of lactate export from oligodendrocytes means oligodendrocytes also lack fuel for the energy-intensive process of myelination → decreased myelination. Lactate is the deficient molecule.",
+    nuance: null
+  },
+  {
+    year: "2023", num: "Q47",
+    text: "A man with generalized tonic-clonic seizures and fever — HSV meningitis suspected. Which test did the doctor use?",
+    options: ["Latex agglutination", "CSF PCR", "Blood culture", "CSF chocolate agar", "MRI"],
+    answer: 1,
+    explanation: "HSV (Herpes Simplex Virus) encephalitis/meningitis is diagnosed by CSF PCR (polymerase chain reaction) for HSV DNA. This is the gold standard test — highly sensitive and specific. CSF culture for viruses is insensitive. Latex agglutination tests for bacterial antigens (meningococcus, pneumococcus). Chocolate agar is for Neisseria/H. influenzae. MRI may show temporal lobe involvement in HSV but is not the diagnostic test.",
+    nuance: null
+  },
+  {
+    year: "2023", num: "Q54",
+    text: "Following ACh binding, what happens at the post-synaptic junction?",
+    options: [
+      "Generation of action potential due to voltage-gated Na+",
+      "Local depolarization due to influx of Na+",
+      "Local depolarization due to influx of K+",
+      "Generation of action potential due to voltage-gated K+",
+      "Ligand-gated influx of Na+"
+    ],
+    answer: 1,
+    explanation: "At the neuromuscular junction (NMJ), ACh binds nicotinic AChR (nAChR), which is a ligand-gated ion channel. Binding opens the channel → simultaneous influx of Na+ and efflux of K+, with net Na+ influx dominating → end-plate potential (local depolarization at the motor end plate). This is an EPSP (excitatory post-synaptic potential), not an action potential itself — it's a local graded depolarization that triggers nearby voltage-gated Na+ channels to generate an AP.",
+    nuance: "The initial event is local depolarization (end-plate potential) via ligand-gated Na+ influx — option B. Option E also says ligand-gated Na+ influx which overlaps but B specifies 'local depolarization' which is the more complete answer."
+  },
+  {
+    year: "2023", num: "Q56",
+    text: "Patient with drowsiness and sleepiness. Based on the Reticular Activating System (RAS), which neurotransmitter is most likely deficient?",
+    options: ["Dopamine", "Norepinephrine", "GABA", "Glutamate", "Glycine"],
+    answer: 1,
+    explanation: "The ascending reticular activating system (ARAS) maintains wakefulness and arousal using norepinephrine (from LC), serotonin (from Raphe), histamine (from Tuberomammillary nucleus), and acetylcholine (from NBM/pedunculopontine). Norepinephrine is the primary arousal neurotransmitter from the LC. Deficiency → drowsiness/hypersomnolence. GABA is inhibitory (would cause sedation if excessive, not deficient). Glutamate/Glycine are not specifically associated with ARAS arousal.",
+    nuance: "Histamine (from TMN) deficiency is also correct for drowsiness — this is why antihistamines cause drowsiness. With RAS specifically mentioned and NE being the classic ARAS NT, NE is the expected answer here."
+  },
+  {
+    year: "2023", num: "Q95",
+    text: "What causes a protein to go from process 1 to process 2 (folding without help)?",
+    options: ["Primary structure", "Secondary structure", "Tertiary structure", "ADP", "ATP"],
+    answer: 0,
+    explanation: "As demonstrated by Anfinsen's Nobel Prize-winning work on ribonuclease A, the primary structure (amino acid sequence) contains all information needed for spontaneous protein folding. The sequence determines hydrophobic/hydrophilic residue distribution, potential disulfide bonds, and steric interactions — all of which drive thermodynamically favorable folding into the native conformation.",
+    nuance: null
+  },
+  {
+    year: "2023", num: "Q96",
+    text: "In the protein folding diagram, structure labelled A is most likely:",
+    options: ["ADP", "ATP", "Heat Shock Protein (Hsp)", "Primary structure", "AMP"],
+    answer: 2,
+    explanation: "In the KG protein folding diagram, structure A represents a Heat Shock Protein (chaperone, e.g., Hsp70). Chaperones assist in the folding of newly synthesized or misfolded proteins. They bind exposed hydrophobic regions, prevent aggregation, and use ATP hydrolysis to facilitate correct folding. The diagram shows: (1) Spontaneous folding, (2) Chaperone-assisted folding (structure A = Hsp), (3) Proteasomal degradation of misfolded proteins.",
+    nuance: null
+  },
+  {
+    year: "2023", num: "Q104",
+    text: "35-year-old banker with excessive daytime sleepiness. Loss of neurotransmitter in lateral hypothalamic neurons. Most likely deficit:",
+    options: ["ACh", "Histamine", "Norepinephrine", "Orexin", "Serotonin"],
+    answer: 3,
+    explanation: "The lateral hypothalamus is the specific location of orexin (hypocretin) neurons. Loss of these neurons causes Narcolepsy type 1. Orexin A and B (from OX1R and OX2R receptors) promote wakefulness by exciting LC (NE), Raphe (5-HT), TMN (histamine), and cholinergic nuclei. The clinical picture of excessive daytime sleepiness despite adequate night sleep specifically points to narcolepsy and orexin deficiency.",
+    nuance: null
+  },
+  {
+    year: "2023", num: "Q113",
+    text: "Main substrate for ATP production for metabolic activity of the brain:",
+    options: ["Mannose", "Lactate", "Glucose", "Galactose", "Fatty acids"],
+    answer: 2,
+    explanation: "Glucose is the primary substrate for ATP production in the brain under normal conditions. Complete oxidation of one glucose molecule yields ~30–32 ATP via glycolysis + pyruvate dehydrogenase + TCA + oxidative phosphorylation. Lactate from astrocytes can supplement neuronal energy but glucose remains the primary substrate. Fatty acids cannot cross the BBB and are not used by neurons.",
+    nuance: null
+  },
+
+  // ─── 2024 ───
+  {
+    year: "2024", num: "Q5",
+    text: "What neurotransmitter do the climbing fibers release?",
+    options: ["ACh", "Glutamate", "GABA", "Dopamine", "Aspartate"],
+    answer: 1,
+    explanation: "Climbing fibers originate from the inferior olivary nucleus and project to the cerebellum, synapsing on Purkinje cell dendrites. They release Glutamate, making them excitatory. Each Purkinje cell receives input from only ONE climbing fiber but forms ~300 synaptic contacts with it (powerful 1:1 relationship). Climbing fibers are important for motor learning and error correction. Parallel fibers (from granule cells) also release glutamate.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q8",
+    text: "What type of neurotransmitter is synthesized in the Locus Coeruleus?",
+    options: ["Noradrenaline", "Histamine", "Acetylcholine", "Dopamine", "Serotonin"],
+    answer: 0,
+    explanation: "The Locus Coeruleus (LC), located in the dorsal pons, is the main noradrenergic nucleus in the brain. It synthesizes noradrenaline (norepinephrine) via: Tyrosine → DOPA (tyrosine hydroxylase) → Dopamine (DOPA decarboxylase) → Norepinephrine (dopamine β-hydroxylase). The LC projects throughout the CNS and modulates attention, arousal, stress, and the fight-or-flight response.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q13",
+    text: "Where does acetylcholine act?",
+    options: [
+      "Preganglionic autonomic fibres",
+      "Postganglionic sympathetic fibres",
+      "Alpha adrenergic receptors",
+      "Inhibitory interneurons",
+      "Dorsal root ganglia"
+    ],
+    answer: 0,
+    explanation: "Acetylcholine (ACh) acts at: (1) All preganglionic autonomic synapses (both sympathetic and parasympathetic ganglia) via nicotinic AChRs. (2) All postganglionic parasympathetic synapses via muscarinic AChRs. (3) Somatic neuromuscular junctions via nicotinic AChRs. Postganglionic sympathetic fibers predominantly release norepinephrine (except sweat glands and some vasodilators). Alpha-adrenergic receptors respond to NE/Epi, not ACh.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q18",
+    text: "Acetylcholinesterase works by?",
+    options: ["Acetylation", "Deacetylation", "Hydrolysis", "Carboxylation", "Oxidation"],
+    answer: 2,
+    explanation: "Acetylcholinesterase (AChE) terminates ACh signaling by hydrolyzing ACh into acetate and choline. This hydrolysis reaction occurs rapidly (~1 ms) at the synaptic cleft. Choline is then taken back up by the presynaptic neuron (via choline transporters) and recycled to synthesize new ACh (by choline acetyltransferase). AChE inhibitors (e.g., neostigmine, rivastigmine) prolong ACh action and are used in myasthenia gravis and Alzheimer's disease.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q47",
+    text: "Patient with excessive dilute urine and increased thirst. Lesion in diencephalon. The chemical produced is secreted into systemic circulation from elsewhere. The chemical is:",
+    options: ["ADH", "Growth hormone", "Noradrenaline", "Serotonin", "TSH"],
+    answer: 0,
+    explanation: "This describes Diabetes Insipidus (DI) — polyuria (dilute urine) and polydipsia (excessive thirst). ADH (Antidiuretic hormone / Vasopressin) is synthesized by neurons in the hypothalamus (paraventricular and supraoptic nuclei — part of the diencephalon) but is stored and secreted from the posterior pituitary. A hypothalamic lesion → reduced ADH production → central DI. The chemical is made in the diencephalon (hypothalamus) but released elsewhere (posterior pituitary) — perfectly matching ADH.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q53",
+    text: "Which amino acid is recognized in a protein for degradation?",
+    options: ["Lysine", "Arginine", "Glutamine", "Serine", "Threonine"],
+    answer: 0,
+    explanation: "Ubiquitin is conjugated to Lysine residues (ε-amino groups) on target proteins via isopeptide bonds. The 26S proteasome recognizes polyubiquitin chains (≥4 ubiquitins, K48-linked) attached to lysine residues and unfolds/degrades the protein. Lysine is the critical residue for ubiquitin attachment and proteasomal targeting.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q54",
+    text: "The proteasome identifies which protein modification for degradation?",
+    options: ["Glycosylation", "Hydroxylation", "Phosphorylation", "Sulfation", "Ubiquitination"],
+    answer: 4,
+    explanation: "The 19S regulatory particle of the 26S proteasome contains ubiquitin-binding proteins (Rpn10, Rpn13) that specifically recognize K48-linked polyubiquitin chains as the degradation signal. After recognition, deubiquitinases (DUBs) remove the ubiquitin for recycling, and the 20S core particle (with its chymotryptic, tryptic, and caspase-like protease activities) degrades the substrate protein.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q72",
+    text: "Why does glucose metabolism in the brain switch to the pentose phosphate pathway (PPP)?",
+    options: [
+      "Increased ATP yield",
+      "Glucose utilization",
+      "Decreased reactive oxygen species",
+      "TCA cycle entry",
+      "Increased NADH and FADH2 synthesis"
+    ],
+    answer: 2,
+    explanation: "The PPP generates NADPH (not NADH). NADPH is the essential cofactor for glutathione reductase, which regenerates reduced glutathione (GSH) from oxidized glutathione (GSSG). GSH is the brain's primary antioxidant, neutralizing H2O2 and lipid peroxides. Neurons are extremely sensitive to oxidative damage (high O2 consumption, high PUFA content in membranes). The PPP switch is a protective mechanism to decrease ROS via antioxidant NADPH generation.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q73",
+    text: "Metabolic burden in astrocytes when promoting glucose uptake by neurons in the lactate shuttle is due to:",
+    options: [
+      "Glutamine-Glutamate cycle",
+      "Conversion of lactate to pyruvate",
+      "Na/K ATPase recycling",
+      "TCA cycle",
+      "GLUT transporters"
+    ],
+    answer: 2,
+    explanation: "The major metabolic burden on astrocytes in the Astrocyte-Neuron Lactate Shuttle (ANLS) is Na+/K+ ATPase activity. When glutamate is released by neurons and taken up by astrocytes (via sodium-coupled glutamate transporters, EAATs), Na+ enters astrocytes. This Na+ must be pumped out by Na+/K+ ATPase, consuming ATP → stimulating astrocytic glycolysis → lactate production. The Na+/K+ ATPase is thus the metabolic driver.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q105",
+    text: "What is needed for protein folding?",
+    options: ["ATP", "Adenylyl cyclase", "cAMP", "GDP", "GTP"],
+    answer: 0,
+    explanation: "ATP is required for chaperone-mediated protein folding. Hsp70 (and the Hsp70/Hsp40/NEF system) uses ATP hydrolysis to drive conformational changes that facilitate substrate release and refolding. GroEL/GroES (in bacteria) and TRiC/CCT (in eukaryotes) are large chaperonin complexes that also require ATP to power their barrel-like folding cage opening/closing cycles.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q115",
+    text: "Astrocytes using glucose — which product is formed in greater amounts?",
+    options: ["Lactate", "Pyruvate", "Glucose-6-phosphate", "ATP", "CO2"],
+    answer: 0,
+    explanation: "Astrocytes are highly glycolytic — they preferentially convert glucose to lactate even in the presence of oxygen (aerobic glycolysis, similar to the Warburg effect). This produces 2 ATP + 2 lactate per glucose. The lactate is then exported via MCT4 transporters to feed neurons (ANLS). Astrocytes produce lactate in much greater amounts than pyruvate, CO2, or other metabolites from glucose.",
+    nuance: null
+  },
+  {
+    year: "2024", num: "Q116",
+    text: "Astrocytes provided high amounts of glucose — a substance forms that is isolated only in astrocytes (not neurons). What is this substance?",
+    options: ["Glycogen", "Lactate", "GABA", "Glutamine", "Lipids"],
+    answer: 0,
+    explanation: "Glycogen is stored exclusively in astrocytes in the adult brain — NOT in neurons (healthy neurons do not store glycogen). When glucose is abundant, astrocytes store it as glycogen (brain glycogen reserve). During high neuronal activity or low blood glucose, astrocytes break down glycogen → glucose/lactate → provide fuel for neurons. This astrocyte-specific glycogen storage is a unique metabolic feature of the brain.",
+    nuance: null
+  }
+];
+
+// ─── STATE ───
+let answered = 0, correct = 0;
+let userAnswers = {};
+let currentFilter = 'all';
+
+// ─── INIT ───
+function init() {
+  buildYearFilter();
+  renderQuestions(QUESTIONS);
+  updateStats();
+}
+
+function buildYearFilter() {
+  const years = [...new Set(QUESTIONS.map(q => q.year))].sort();
+  const container = document.getElementById('year-filter');
+  years.forEach(y => {
+    const btn = document.createElement('button');
+    btn.className = 'year-btn';
+    btn.dataset.year = y;
+    btn.textContent = y;
+    btn.onclick = () => filterByYear(y, btn);
+    container.appendChild(btn);
+  });
+}
+
+function filterByYear(year, clickedBtn) {
+  currentFilter = year;
+  document.querySelectorAll('.year-btn').forEach(b => b.classList.remove('active'));
+  clickedBtn.classList.add('active');
+  const cards = document.querySelectorAll('.question-card');
+  cards.forEach(card => {
+    if (year === 'all' || card.dataset.year === year) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+}
+
+function filterAll(btn) {
+  currentFilter = 'all';
+  document.querySelectorAll('.year-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.question-card').forEach(c => c.classList.remove('hidden'));
+}
+
+document.querySelector('.year-btn[data-year="all"]').onclick = function() { filterAll(this); };
+
+function renderQuestions(qs) {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  document.getElementById('total-q').textContent = qs.length;
+
+  qs.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q-${i}`;
+    card.dataset.year = q.year;
+
+    const nuanceBadge = q.nuance ? `<span class="nuance-badge">⚠ Nuance</span>` : '';
+
+    const optionsHtml = q.options.map((opt, oi) => {
+      const letter = String.fromCharCode(65 + oi);
+      return `<button class="option-btn" data-qi="${i}" data-oi="${oi}" onclick="selectAnswer(${i}, ${oi})">
+        <span class="option-key">${letter}</span>
+        <span>${opt}</span>
+      </button>`;
+    }).join('');
+
+    const nuanceHtml = q.nuance ? `<div class="nuance-note"><strong>⚠ Nuance / Exam Trap</strong>${q.nuance}</div>` : '';
+
+    card.innerHTML = `
+      <div class="q-meta">
+        <span class="q-year">${q.year}</span>
+        <span class="q-num">${q.num}</span>
+        ${nuanceBadge}
+      </div>
+      <div class="q-text">${q.text}</div>
+      <div class="options" id="opts-${i}">${optionsHtml}</div>
+      <div class="feedback" id="fb-${i}">
+        <div class="feedback-header" id="fb-header-${i}"></div>
+        <div class="explanation" id="exp-${i}"></div>
+        ${nuanceHtml}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectAnswer(qi, oi) {
+  if (userAnswers[qi] !== undefined) return; // already answered
+  userAnswers[qi] = oi;
+
+  const q = QUESTIONS[qi];
+  const isCorrect = oi === q.answer;
+  if (isCorrect) correct++;
+  answered++;
+
+  const card = document.getElementById(`q-${qi}`);
+  const opts = document.getElementById(`opts-${qi}`);
+  const fb = document.getElementById(`fb-${qi}`);
+  const fbHeader = document.getElementById(`fb-header-${qi}`);
+  const exp = document.getElementById(`exp-${qi}`);
+
+  // Disable all options
+  opts.querySelectorAll('.option-btn').forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.answer) btn.classList.add('correct');
+    else if (idx === oi && !isCorrect) btn.classList.add('wrong');
+  });
+
+  // Show feedback
+  if (isCorrect) {
+    fb.className = 'feedback correct-fb show';
+    fbHeader.textContent = '✓ Correct!';
+    card.classList.add('answered-correct');
+  } else {
+    fb.className = 'feedback wrong-fb show';
+    fbHeader.textContent = `✗ Incorrect — Correct answer: ${String.fromCharCode(65 + q.answer)}. ${q.options[q.answer]}`;
+    card.classList.add('answered-wrong');
+  }
+
+  exp.textContent = q.explanation;
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('answered-q').textContent = answered;
+  document.getElementById('correct-q').textContent = correct;
+  document.getElementById('score-pct').textContent = answered > 0 ? Math.round((correct/answered)*100) + '%' : '—';
+
+  const total = QUESTIONS.length;
+  const pct = (answered / total) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${answered} / ${total} answered`;
+}
+
+function showResults() {
+  const total = QUESTIONS.length;
+  const pct = answered > 0 ? Math.round((correct/answered)*100) : 0;
+  const totalPct = Math.round((correct/total)*100);
+
+  document.getElementById('modal-score-display').innerHTML = `<span>${correct}</span>/${total}`;
+  document.getElementById('modal-breakdown').innerHTML = `
+    <div class="score-pill c">✓ ${correct} Correct</div>
+    <div class="score-pill w">✗ ${answered - correct} Wrong</div>
+    <div class="score-pill s">${total - answered} Unanswered</div>
+  `;
+
+  let msg = '';
+  if (totalPct >= 80) msg = "Outstanding performance! You have a strong command of neuroscience biochemistry.";
+  else if (totalPct >= 60) msg = "Good effort! Review the explanations for questions you missed.";
+  else if (totalPct >= 40) msg = "Keep going — study the explanations carefully and retry.";
+  else msg = "Don't give up! Go through each explanation and revisit your notes.";
+  document.getElementById('modal-msg').textContent = msg;
+
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+function resetQuiz() {
+  userAnswers = {};
+  answered = 0;
+  correct = 0;
+  closeModal();
+  renderQuestions(QUESTIONS);
+  buildYearFilter();
+  updateStats();
+  // Re-attach year filter
+  document.querySelectorAll('.year-btn').forEach(btn => {
+    const yr = btn.dataset.year;
+    if (yr === 'all') {
+      btn.onclick = function() { filterAll(this); };
+      btn.classList.add('active');
+    } else {
+      btn.onclick = () => {
+        document.querySelectorAll('.year-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterByYear(yr, btn);
+      };
+      btn.classList.remove('active');
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
